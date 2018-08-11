@@ -32,7 +32,7 @@ So now we have installed our new React APP where we will use Redux and Fetch dat
 delete unnecessary logo, css etc from react if you dont need it (optional)
 **Step 02: **
 Create a component inside src in component directory as `src/components/Posts.js`
-Put this data inside Posts.js 
+Put this data inside Posts.js. 
 
 ```
  import React, { Component } from 'react';
@@ -48,10 +48,16 @@ Put this data inside Posts.js
 }
 
 export default Posts;
-
 ```
 
 **add this Posts component inside your App.js inside render method: `<Posts />`**
+**Answer me why In below code we import React and then { Component} in different way???**
+**Answer**: React is a Default export and Component is a Named export.
+Means 1 module can have 1 default but many named export and default one you can give any name but named can not.
+as example:
+`import React from 'react' // you can give any name for React as it is default export`
+`import {Component} from 'react' // Component is named export and fixed name`
+
 
 Now why redux important as a short example:
 you have a state which keeps clickInfo as you click on the button. How would you track them?
@@ -70,6 +76,16 @@ So, when you have states that you can not predict or control or send easily one 
 **Step 02: The Store (the bookstore lol)**
 
 create a file first as: `src/store.js`
+You can give any name you like. Store is easy to understand as we are making a Store to collect our states from it. Store will have all reducers(which will be our librarian who takes book for us) in it.
+
+To create a Store we need import createStore method from redux. 
+See here:
+
+```
+import { createStore } from "redux"; // we import redux method createStore
+const store = createStore(someReducer); //it can take 1 reducer to create the store
+export default store;
+```
 
 Use below code:
 
