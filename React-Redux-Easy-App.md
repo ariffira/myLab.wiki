@@ -51,11 +51,18 @@ export default Posts;
 ```
 
 **add this Posts component inside your App.js inside render method: `<Posts />`**
+
 **Answer me why In below code we import React and then { Component} in different way???**
-**Answer**: React is a Default export and Component is a Named export.
+
+**Answer**: 
+
+React is a Default export and Component is a Named export.
 Means 1 module can have 1 default but many named export and default one you can give any name but named can not.
+
 as example:
+
 `import React from 'react' // you can give any name for React as it is default export`
+
 `import {Component} from 'react' // Component is named export and fixed name`
 
 
@@ -86,21 +93,31 @@ import { createStore } from "redux"; // we import redux method createStore
 const store = createStore(someReducer); //it can take 1 reducer to create the store
 export default store;
 ```
+Now we will create a reducer for our store. Lets create a js file `reducers/index.js` and it will be root of all reducers later. 
 
-Use below code:
+A reducer is just a Javascript function. A reducer takes two parameters: the current state and an action. In plain React the local state changes in place with setState. In Redux you cannot do that. It will create state for you and update them.
+
+** example simple reducer taking state and action: create this `src/reducers/index.js`
+ 
+```
+const rootReducer = (state, action) => state; // I call it rootReducer which will have all reducers in it in future
+export default rootReducer;
+```
+
+Now Update your store.js file as below code:
 
 ```
 import { createStore } from "redux";
-import rootReducer from "./reducers/index";
-const store = createStore(rootReducer);
-export default store;
-
+// we create a reducers/index.js file as common reducer file and give a name for it as rootReducer means a root for all reducers, but now we do not have it yet.
+import rootReducer from "./reducers/index"; 
+const store = createStore(rootReducer); // our createStore() takes rootReducer in it and create a store for us.
+export default store; // finally we export our store, which does not have anything yet
 ```
 Here the state comes from reducers which we will store.
 
 **Step 03: The reducer (who create the books/state)**
 
-A reducer is just a Javascript function. A reducer takes two parameters: the current state and an action. In plain React the local state changes in place with setState. In Redux you cannot do that. It will create state for you and update them.
+Now we will update our reducer little bit from the upper code which has initial state and items array in it which is empty yet. We will keep our fetched value here soon.
 
 ** example simple reducer taking the initial state and actions: create this `src/reducers/index.js`
  
@@ -121,30 +138,42 @@ Only way to change the state is by sending a signal to the store.This signal is 
 Now, how do you change an immutable state? You won’t. The resulting state is a copy of the current state plus the new data. Redux Action will do this for us.
 **_Redux actions are nothing more than Javascript objects_**
 
-Now create actions as: `src/actions/postActions.js`
+Now create actions as: `src/actions/postActions.js` // this post action will have all actions creator function or JavaScript function as action to do some cool stuffs for reducer.
 
-Initially keep this files:
-
-```
-import { FETCH_POSTS } from './types'; //check next step first
-export const fetchPosts = posts => ({ type: "FETCH_POSTS", payload: posts });
+Initially our postAction is like below:
 
 ```
+export const fetchPosts = posts => ({ 
+       type: "FETCH_POSTS", // action type which must be unique name and capital letter to avoid duplication
+       payload: posts // payload is something where we will keep data or info, you could give any name like data/myValue
+});
+```
 
-Here, type property is just a String with capital letter. The reducer will use that string to determine how to calculate the next state. For String typos and duplicates problem, it’s better to have action types declared as **constants**.
+Here, **type **is just a String with capital letter. The reducer will use that string to determine how to calculate the next state. For String typos and duplicates problem, it’s better to have action types declared as **constants**.
 
 **Step 05: Actions Types**
 
-create a file `src/actions/types.js`
+create a file `src/actions/types.js` // i create a separate file for actions type for simplicity 
 
 ```
 export const FETCH_POSTS = 'FETCH_POSTS';
+```
+Ok, now I can import this types.js into my postAction as:
+
+```
+import { FETCH_POSTS } from '../actions/types';
+export const fetchPosts = posts => ({ 
+       type: "FETCH_POSTS", // action type which must be unique name and capital letter to avoid duplication
+       payload: posts // payload is something where we will keep data or info, you could give any name like data/myValue
+});
 ```
 
 > _change the state in Redux we need to dispatch an action_
 
 **Step 06: React-redux and connect**
+
 **Connect from react-redux:**
+
 * the mapStateToProps function: connects a part of the Redux state to the props of a React component
 * the mapDispatchToProps function: connects Redux actions to React props. This way a connected React component will be able to dispatch actions
 
