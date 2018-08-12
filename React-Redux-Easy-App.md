@@ -541,7 +541,9 @@ Install this files:
 
 `import 'bootstrap/dist/css/bootstrap.min.css';` // import this to your app.js to all components can have it
 
+Now you will notice little changes on the fonts right? :)
 
+Lets Make another component beside Posts `src/components/postForm.js` which can take input as form data and add this at the top of posts. **Homework**
 
 **Files you can check: **
 > https://reactstrap.github.io/
