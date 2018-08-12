@@ -546,7 +546,9 @@ Now you will notice little changes on the fonts right? :)
 Lets Make another component beside Posts `src/components/postForm.js` which can take input as form data and add this at the top of posts. **Homework**
 
 **Files you can check: **
+
 > https://reactstrap.github.io/
+
 > https://jsonplaceholder.typicode.com/
 
 
