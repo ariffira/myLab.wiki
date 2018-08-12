@@ -360,7 +360,6 @@ Do like this: src/App.js
 import React, { Component } from 'react';
 import { Provider } from 'react-redux';
 import Posts from './components/Posts';
-import PostForm from './components/Postform';
 import store from './store';
 
 class App extends Component {
@@ -371,7 +370,6 @@ class App extends Component {
           <header className="App-header">
             <h1 className="App-title">Redux-React Test Example by Ariful</h1>
           </header>
-          <PostForm />
           <hr />
           <Posts />
         </div>
