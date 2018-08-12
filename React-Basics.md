@@ -1,0 +1,1 @@
+In short, React is a JS library to make nice and smart UI
