@@ -328,10 +328,34 @@ export default combineReducers({
 
 **Connect from react-redux:**
 
-* the mapStateToProps function: connects a part of the Redux state to the props of a React component
-* the mapDispatchToProps function: connects Redux actions to React props. This way a connected React component will be able to dispatch actions
+* the mapStateToProps function: connects a part of the Redux state to the props of a React component. I will map my states here.
 
-I will Use connect() method from react-redux so my App.js and other components will be connected to this prop.
+```
+const mapStateToProps = state => ({
+  posts: state.posts.items
+});
+```
+
+* the mapDispatchToProps function: connects Redux actions to React props. This way a connected React component will be able to dispatch actions. I can use my actions method here directly like fetchPosts.
+
+```
+const mapDispatchToProps = (dispatch) => {
+    return {
+      fetchPost: (posts) => {
+        dispatch({
+          type: 'FETCH_POSTS',
+          payload: posts
+      });
+   }; 
+ };
+};
+```
+
+I will Use connect() method from react-redux so my App.js and other components will be connected to this prop. This connect function can take mapStateToProps, mapDispatchToProps  as parameter. 
+
+`export default connect(mapStateToProps, mapDispatchToProps)(Posts);`
+
+Here I will use { fetchPosts } instead of mapDispatchToProps to reduce code.
 
 ```
 ...
@@ -379,8 +403,10 @@ class App extends Component {
 }
 
 export default App;
-
 ```
+Lets work on the Store again for final changes. I need middleware in my store called applyMiddleware from redux. The function applyMiddleware() can take multiple middleware without depends on one another like `applyMiddleware(middleware1, middleware2, middlewareN)` I can use ...middleware argument to take any as applyMiddleware(...middleware). In this store i will use redux-thunk as middleware. redux-thunk will help for async call of function as example to use promises call. For more detail of  [redux-thunk](https://github.com/reduxjs/redux-thunk)
+
+Now question is how i can use many middlewares in my create store. Answer is to use compose() from redux. It Composes functions from right to left. So now check my store.js final file
 
 **src/store.js**
 
@@ -397,32 +423,34 @@ const store = createStore(
   rootReducer,
   initialState,
   compose(
-    applyMiddleware(...middleware),
-    window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
+    applyMiddleware(...middleware)
   )
 );
 
 export default store;
+```
 
+I like to use redux Dev tools in my crome to see my states and other stuffs. For this I need to use one more like in store.js. You can skip if u like
+
+```
+  compose(
+    applyMiddleware(...middleware),
+    window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
+  )
 ```
 
 **src/components/Posts.js**
 
+Now check the Posts component and changes:
+
 ```
 import React, { Component } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { fetchPosts } from '../actions/postActions';
 
 class Posts extends Component {
   componentWillMount() {
     this.props.fetchPosts();
-  }
-
-  componentWillReceiveProps(nextProps) {
-    if (nextProps.newPost) {
-      this.props.posts.unshift(nextProps.newPost);
-    }
   }
 
   render() {
@@ -441,107 +469,20 @@ class Posts extends Component {
   }
 }
 
-Posts.propTypes = {
-  fetchPosts: PropTypes.func.isRequired,
-  posts: PropTypes.array.isRequired,
-  newPost: PropTypes.object
-};
-
 const mapStateToProps = state => ({
   posts: state.posts.items,
   newPost: state.posts.item
 });
 
 export default connect(mapStateToProps, { fetchPosts })(Posts);
-
 ```
 
-**src/components/PostForm.js**
-
-```
-import React, { Component } from 'react';
-import PropTypes from 'prop-types';
-import { connect } from 'react-redux';
-import { createPost } from '../actions/postActions';
-
-class PostForm extends Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      title: '',
-      body: ''
-    };
-
-    this.onChange = this.onChange.bind(this);
-    this.onSubmit = this.onSubmit.bind(this);
-  }
-
-  onChange(e) {
-    this.setState({ [e.target.name]: e.target.value });
-  }
-
-  onSubmit(e) {
-    e.preventDefault();
-
-    const post = {
-      title: this.state.title,
-      body: this.state.body
-    };
-
-    this.props.createPost(post);
-  }
-
-  render() {
-    return (
-      <div>
-        <h1>Add Post</h1>
-        <form onSubmit={this.onSubmit}>
-          <div>
-            <label>Title: </label>
-            <br />
-            <input
-              type="text"
-              name="title"
-              onChange={this.onChange}
-              value={this.state.title}
-            />
-          </div>
-          <br />
-          <div>
-            <label>Body: </label>
-            <br />
-            <textarea
-              name="body"
-              onChange={this.onChange}
-              value={this.state.body}
-            />
-          </div>
-          <br />
-          <button type="submit">Submit</button>
-        </form>
-      </div>
-    );
-  }
-}
-
-PostForm.propTypes = {
-  createPost: PropTypes.func.isRequired
-};
-
-export default connect(null, { createPost })(PostForm);
-```
-
-**src/actions/types.js**
-
-```
-export const FETCH_POSTS = 'FETCH_POSTS';
-export const NEW_POST = 'NEW_POST';
-```
+Lets see postAction file:
 
 **src/actions/postActions.js**
 
 ```
-import { FETCH_POSTS, NEW_POST } from './types';
+import { FETCH_POSTS } from './types';
 
 export const fetchPosts = () => dispatch => {
   fetch('https://jsonplaceholder.typicode.com/posts')
@@ -553,25 +494,9 @@ export const fetchPosts = () => dispatch => {
       })
     );
 };
-
-export const createPost = postData => dispatch => {
-  fetch('https://jsonplaceholder.typicode.com/posts', {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify(postData)
-  })
-    .then(res => res.json())
-    .then(post =>
-      dispatch({
-        type: NEW_POST,
-        payload: post
-      })
-    );
-};
-
 ```
+
+Check Reducers:
 
 **src/reducers/index.js**
 
@@ -587,11 +512,10 @@ export default combineReducers({
 **src/reducers/postReducer.js**
 
 ```
-import { FETCH_POSTS, NEW_POST } from '../actions/types';
+import { FETCH_POSTS } from '../actions/types';
 
 const initialState = {
-  items: [],
-  item: {}
+  items: []
 };
 
 export default function(state = initialState, action) {
@@ -601,11 +525,6 @@ export default function(state = initialState, action) {
         ...state,
         items: action.payload
       };
-    case NEW_POST:
-      return {
-        ...state,
-        item: action.payload
-      };
     default:
       return state;
   }
@@ -614,17 +533,20 @@ export default function(state = initialState, action) {
 
 So now we will do some design stuffs for cool look ;)
 
+Install this files:
+
 `npm i --save reactstrap `
 
 `npm i --save bootstrap`
 
-`import 'bootstrap/dist/css/bootstrap.min.css';`
+`import 'bootstrap/dist/css/bootstrap.min.css';` // import this to your app.js to all components can have it
+
+
 
 **Files you can check: **
 > https://reactstrap.github.io/
 > https://jsonplaceholder.typicode.com/
 
-Thanks all.
 
 
 
