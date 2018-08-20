@@ -83,7 +83,7 @@ class TestComponent extends React.Component {
 
 ```
 function myName(props) {
-  return <h1>My Name is: {this.props.name}</h1>;
+  return <h1>My Name is: {props.name}</h1>;
 }
 const element = <myName name="Mohammad" />;
 ReactDOM.render(
@@ -129,8 +129,136 @@ this.setState({comment: 'Stefan'});
   }
 ```
 
-**Answer Q07:**
+**Q08: How I can use previous or initial state to increment my value in below code?**
+
+```
+  //initial state is 0
+  state = {
+    counter: 0 //this counter value will increment by 1 from handleClick event
+  }
+  handleClick  = () => {
+     this.setState(()=> ({ //ans this line
+       counter: counter + 1 // and this line also
+     }));
+  };
+```
+
+**Q09: How to do above code using constructor and no prevState?**
+
+**Answer Q07,08,09:**
 * this.handleChange = this.handleChange.bind(this);
+* add prevState as argument and then prevState.counter to have previous state
+* here:
+
+```
+  constructor() {
+    super();
+     this.state = {
+        counter: 0
+     };
+  }
+
+  handleClick  = () => {
+     this.setState({
+        counter: this.state.counter + 1
+      });
+  };
+```
+
+**Q10: How to send below handleClick() method to Button component and how to use it inside Button component?**
+
+```
+class Button extends React.Component {
+  render() {
+   return (
+       <button>Click Me</button>
+    );
+  };
+}
+
+class App extends React.Component {
+    constructor() {
+    super();
+     this.state = {
+        counter: 0
+     };
+  }
+  handleClick  = () => {
+     this.setState({
+        counter: this.state.counter + 1
+      });
+  };
+  render() {
+     return(
+       <div>
+         <Button/>
+       </div>
+     );
+   }
+}
+```
+
+Answer is use the method as properties of Button component by any name you like anyName={} like this and use this.handleClick as it is inside this App component. Then you can retrieve this method in Button by this.props.handleClick like below:
+
+```
+class Button extends React.Component {
+  render() {
+   return (
+       <button onClick={this.props.onclickFunction}>Click Me</button>
+    );
+  };
+}
+
+class App extends React.Component {
+    constructor() {
+    super();
+     this.state = {
+        counter: 0
+     };
+  }
+
+  handleClick  = () => {
+     this.setState({
+        counter: this.state.counter + 1 //how to set updates value from Button component, like reuse button?
+      });
+  };
+   render() {
+     return(
+       <div>
+         <Button onclickFunction={this.handleClick}/>
+       </div>
+     );
+   }
+}
+```
+
+**Q11: How to set increment value from Button component, like reuse button? dynamic increment or reuse of button?**
+
+```
+// increment value to component like this, u can add properties as much as u like
+<Button incrementBy={1} onclickFunction={this.handleClick} anyOtherProperties={anythings u like, numbers, string, method etc.} />
+
+// then send incrementBy to handleClick(), use ()=> arrow function to avoid errors
+<button onClick={()=> this.props.onclickFunction(this.props.incrementBy)}>
+
+// then use incrementBy 
+  handleClick  = (incrementBy) => {
+     this.setState({
+        counter: this.state.counter + incrementBy
+      });
+  };
+
+```
+
+
+
+
+
+
+
+
+
+
 
 
 
